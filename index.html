@@ -1,0 +1,220 @@
+<!doctype html>
+<html lang="ko">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>반응형 헤더 · 네비게이션 · 햄버거 메뉴</title>
+    <style>
+        :root{
+            --bg: #ffffff;
+            --fg: #0f172a;
+            --muted:#6b7280;
+            --accent:#2563eb;
+            --border:#e5e7eb;
+            --shadow: 0 6px 24px rgba(15,23,42,.06);
+        }
+        *{box-sizing:border-box}
+        body{
+            margin:0; font-family:system-ui, -apple-system, Segoe UI, Roboto, Noto Sans KR, Arial, Apple SD Gothic Neo, sans-serif;
+            color:var(--fg); background:var(--bg); line-height:1.6;
+        }
+        a{color:inherit; text-decoration:none}
+        a:focus-visible, button:focus-visible{outline:3px solid var(--accent); outline-offset:2px}
+
+        /* Header */
+        .site-header{
+            position:sticky; top:0; z-index:50; background:var(--bg); box-shadow:var(--shadow);
+        }
+        .container{
+            max-width:1100px; margin:0 auto; padding:0 16px;
+        }
+        .nav{
+            display:flex; align-items:center; justify-content:space-between; height:64px;
+        }
+        .brand{
+            display:flex; align-items:center; gap:10px; font-weight:700;
+        }
+        .brand__logo{
+            width:28px; height:28px; border-radius:8px; background:var(--accent);
+            display:inline-block;
+        }
+
+        /* Hamburger button - mobile only by default */
+        .nav__toggle{
+            appearance:none; border:1px solid var(--border); background:#f8fafc; color:var(--fg);
+            width:40px; height:40px; border-radius:10px; display:inline-grid; place-items:center;
+            cursor:pointer;
+        }
+        .nav__toggle svg{width:22px; height:22px}
+        .nav__toggle[aria-expanded="true"] .line2{opacity:0}
+        .nav__toggle[aria-expanded="true"] .line1{transform:translateY(6px) rotate(45deg)}
+        .nav__toggle[aria-expanded="true"] .line3{transform:translateY(-6px) rotate(-45deg)}
+        .nav__toggle .bar{transform-box: fill-box; transform-origin:center; transition:transform .2s ease, opacity .2s ease}
+
+        /* Collapsible menu */
+        .nav__menu{
+            display:grid; grid-template-rows:0fr; transition:grid-template-rows .25s ease;
+            overflow:hidden; border-top:1px solid var(--border);
+        }
+        .nav__menu[data-open="true"]{ grid-template-rows:1fr; }
+        .nav__menu-inner{
+            min-height:0; padding:8px 0;
+        }
+
+        .nav__links{
+            display:flex; flex-direction:column; gap:4px; padding:8px 0;
+        }
+        .nav__links a{
+            padding:10px 12px; border-radius:10px; color:var(--fg);
+        }
+        .nav__links a:hover{ background:#f3f4f6 }
+        .nav__links a[aria-current="page"]{ color:var(--accent); font-weight:700 }
+
+        /* Desktop ≥ 900px */
+        @media (min-width:900px){
+            .nav{ height:72px; }
+            .nav__toggle{ display:none; }
+            .nav__menu{
+                border-top:none; grid-template-rows:1fr !important; overflow:visible;
+            }
+            .nav__menu-inner{
+                padding:0;
+            }
+            .nav__links{
+                flex-direction:row; gap:6px; padding:0;
+            }
+            .nav__links a{ padding:10px 14px; }
+        }
+
+        /* Content demo */
+        main .hero{
+            padding:56px 0 32px; border-bottom:1px solid var(--border);
+        }
+        .hero h1{ margin:0 0 12px; font-size:clamp(24px, 3vw, 36px) }
+        .hero p{ margin:0; color:var(--muted) }
+        section{ padding:32px 0 }
+        .card-grid{
+            display:grid; gap:16px; grid-template-columns:1fr;
+        }
+        .card{
+            border:1px solid var(--border); border-radius:16px; padding:18px; box-shadow:var(--shadow); background:#fff;
+        }
+        @media (min-width:720px){
+            .card-grid{ grid-template-columns:repeat(3,1fr) }
+        }
+
+        /* Motion preference */
+        @media (prefers-reduced-motion: reduce){
+            .nav__toggle .bar, .nav__menu{ transition:none }
+        }
+
+        /* Skip link */
+        .skip{
+            position:absolute; left:-9999px; top:auto; width:1px; height:1px; overflow:hidden;
+        }
+        .skip:focus{
+            position:fixed; left:16px; top:16px; width:auto; height:auto; background:#111; color:#fff;
+            padding:8px 10px; border-radius:8px; z-index:100;
+        }
+    </style>
+</head>
+<body>
+    <a class="skip" href="#content">본문 바로가기</a>
+
+    <header class="site-header" role="banner">
+        <div class="container">
+            <div class="nav" role="navigation" aria-label="주요">
+                <a href="#" class="brand">
+                    <span class="brand__logo" aria-hidden="true"></span>
+                    <span>My Site</span>
+                </a>
+
+                <button class="nav__toggle" id="navToggle"
+                                aria-label="메뉴 열기"
+                                aria-expanded="false"
+                                aria-controls="primaryMenu">
+                    <svg viewBox="0 0 24 24" aria-hidden="true">
+                        <rect class="bar line1" x="3" y="6" width="18" height="2" rx="1"></rect>
+                        <rect class="bar line2" x="3" y="11" width="18" height="2" rx="1"></rect>
+                        <rect class="bar line3" x="3" y="16" width="18" height="2" rx="1"></rect>
+                    </svg>
+                </button>
+            </div>
+
+            <div class="nav__menu" id="primaryMenu" data-open="false">
+                <div class="nav__menu-inner container" role="menubar">
+                    <nav class="nav__links" aria-label="사이트">
+                        <a href="#" aria-current="page" role="menuitem">홈</a>
+                        <a href="#features" role="menuitem">특징</a>
+                        <a href="#pricing" role="menuitem">가격</a>
+                        <a href="#contact" role="menuitem">문의</a>
+                    </nav>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <main id="content" class="container">
+        <div class="hero">
+            <h1>반응형 헤더 · 네비 · 햄버거 메뉴 데모</h1>
+            <p>모바일에서는 햄버거 버튼으로 메뉴를 열고 닫습니다. 데스크톱에서는 메뉴가 가로로 펼쳐집니다.</p>
+        </div>
+
+        <section id="features">
+            <h2>특징</h2>
+            <div class="card-grid">
+                <article class="card"><h3>접근성</h3><p>aria-속성과 키보드 포커스 스타일을 제공합니다.</p></article>
+                <article class="card"><h3>반응형</h3><p>모바일 우선으로 설계하고, 900px 이상에서 데스크톱 레이아웃을 적용합니다.</p></article>
+                <article class="card"><h3>단일 파일</h3><p>HTML 한 파일로 바로 실행해 확인할 수 있습니다.</p></article>
+            </div>
+        </section>
+
+        <section id="pricing">
+            <h2>가격</h2>
+            <p>이 영역은 예시 텍스트입니다.</p>
+        </section>
+
+        <section id="contact">
+            <h2>문의</h2>
+            <p>이 영역은 예시 텍스트입니다.</p>
+        </section>
+    </main>
+
+    <script>
+        const toggle = document.getElementById('navToggle');
+        const menu = document.getElementById('primaryMenu');
+
+        // 열고 닫기
+        toggle.addEventListener('click', () => {
+            const expanded = toggle.getAttribute('aria-expanded') === 'true';
+            toggle.setAttribute('aria-expanded', String(!expanded));
+            toggle.setAttribute('aria-label', expanded ? '메뉴 열기' : '메뉴 닫기');
+            menu.dataset.open = String(!expanded);
+        });
+
+        // 포커스가 메뉴 밖으로 완전히 나가면 모바일에서 자동 접기(옵션)
+        document.addEventListener('focusin', (e) => {
+            if (window.matchMedia('(min-width: 900px)').matches) return; // 데스크톱에서는 유지
+            if (!menu.contains(e.target) && e.target !== toggle){
+                toggle.setAttribute('aria-expanded', 'false');
+                toggle.setAttribute('aria-label', '메뉴 열기');
+                menu.dataset.open = 'false';
+            }
+        });
+
+        // 화면 크기 변경 시 데스크톱으로 넘어가면 상태 리셋
+        const mql = window.matchMedia('(min-width: 900px)');
+        mql.addEventListener('change', (e) => {
+            if (e.matches){
+                toggle.setAttribute('aria-expanded', 'false');
+                toggle.setAttribute('aria-label', '메뉴 열기');
+                menu.dataset.open = 'true'; // 데스크톱에서는 항상 펼침
+            } else {
+                menu.dataset.open = 'false'; // 모바일 기본 접힘
+            }
+        });
+        // 초기 상태 정리
+        if (mql.matches){ menu.dataset.open = 'true'; }
+    </script>
+</body>
+</html>
